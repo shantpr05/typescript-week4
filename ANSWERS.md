@@ -1,59 +1,57 @@
-# Week 10 – Sequelize Answers
+# Week 11 – Catching Bugs in Production with Sentry Answers
 
-## Skill 1 – Sequelize and ORM
+## Exercise 2
 
-### 1. What does Sequelize do?
+### 1. You didn't add any extra information to this error yourself. List everything Sentry recorded anyway.
 
-Sequelize acts as a translator between JavaScript/TypeScript code and a relational database. It converts model operations into SQL queries and database results into JavaScript objects.
+Sentry automatically recorded the following information:
 
-### 2. What does ORM stand for?
+Error message: My first Sentry error!
 
-ORM stands for Object-Relational Mapping.
+File and line number: src/index.ts:578:9.
 
-- Object: JavaScript or TypeScript objects.
-- Relational: Relational database tables, rows and columns.
-- Mapping: Connecting application objects to database tables and records.
+Stack trace: The sequence of function calls leading to the error.
 
-### 3. What SQL does Sequelize generate for `Book.findAll()` and `Book.findByPk(3)`?
+Node.js version: v24.14.0.
 
-For `Book.findAll()`:
+Operating system: Windows 10.0.26200.
 
-```sql
-SELECT * FROM books;
-```
+Environment: production.
 
-For `Book.findByPk(3)`:
+HTTP request: GET /debug-sentry.
 
-```sql
-SELECT * FROM books WHERE id = 3;
-```
+Request URL: http://localhost:3000/debug-sentry.
 
-These are simplified equivalent SQL queries.
+Transaction: GET /debug-sentry.
 
-### 4. What are the options in `new Sequelize(...)`?
+Browser/client: PostmanRuntime 7.53.0.
 
-- `host`: The database server address.
-- `port`: The database connection port.
-- `dialect`: The database type, such as PostgreSQL.
-- `logging`: Controls SQL query logging. `false` disables logging; `console.log` prints generated SQL.
+Request headers and body.
 
-### 5. What is the difference between `sequelize.sync()` and `sequelize.sync({ force: true })`?
+Breadcrumbs: Previous events, including database connection and console information.
 
-- `sequelize.sync()` creates missing tables based on the models.
-- `sequelize.sync({ force: true })` drops existing tables and recreates them. Existing data can be lost.
+Timestamp: Date and time when the error occurred.
 
-### 6. When is plain SQL better than using Sequelize?
+Additional context: Runtime, memory, CPU, device and user information.
 
-Plain SQL can be better for complex queries, advanced reports, database-specific features and situations where precise control over query performance is important.
+## Exercise 3 – Order matters
 
-## Skill 4 – Junction Table Question
+### 2. What happened when the handler was above the routes, and why?
 
-### Why does the loan date belong in the `loans` table instead of the `books` or `members` table?
+The Sentry issue showed two events after testing. Express processes middleware and routes in the order they are registered. When the Sentry error handler is placed before the routes, it cannot catch errors passed to the error-handling middleware from routes registered later. Therefore, the Sentry error handler should be placed after all routes to capture errors correctly.
 
-The loan date belongs in the `loans` junction table because it describes the relationship and transaction between a member and a book.
+## Exercise 4 – Capturing errors in catch blocks
 
-A member can borrow many books, and a book can be borrowed by different members at different times. Each borrowing is a separate loan record with its own `borrowed_at` and `returned_at` dates.
+### 3. Why didn't errors inside try/catch automatically reach the Sentry Express error handler?
 
-If the loan date were stored in the `books` table, a book could only have one loan date. If it were stored in the `members` table, a member could only have one loan date.
+The try/catch block handles the errors locally. Because the errors are caught, they are not automatically passed to Express's error-handling middleware. Therefore, I used Sentry.captureException(error) inside each database route's catch block to send the errors to Sentry.
 
-The `loans` table correctly stores each borrowing event, including the member ID, book ID, borrowed date and returned date.
+## Exercise 5 – Breadcrumbs and tags
+
+### 4. What is the difference between a breadcrumb and a tag?
+
+A breadcrumb records an action or event that happened before an error, helping us understand the sequence of events leading to the error. A tag adds searchable information to an error, allowing us to filter and group issues by feature.
+
+### 5. When would you use each one?
+
+I would use breadcrumbs to understand what happened before an error occurred. I would use tags to identify which feature or route group is associated with an error and to filter issues in Sentry.

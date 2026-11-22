@@ -1,3 +1,5 @@
+import "../instrument.js";
+import * as Sentry from "@sentry/node";
 import sequelize from "./sequelize.js";
 import { Op, type WhereOptions } from "sequelize";
 import Book from "./models/Book.js";
@@ -52,6 +54,7 @@ Loan.belongsTo(Book, {
 });
 
 const app = express();
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -64,6 +67,12 @@ app.get("/", (req, res) => {
 });
 
 app.get("/books", async (req, res) => {
+  Sentry.addBreadcrumb({
+    message: "Fetch books route",
+    level: "info",
+  });
+
+  Sentry.setTag("feature", "books");
   const queryValidation = bookQuerySchema.safeParse(req.query);
 
   if (!queryValidation.success) {
@@ -120,6 +129,7 @@ app.get("/books", async (req, res) => {
       books,
     });
   } catch (error) {
+    Sentry.captureException(error);
     console.error(
       "Error searching books:",
       error instanceof Error ? error.message : error,
@@ -154,6 +164,8 @@ app.get("/books/:id", async (req, res) => {
 
     res.status(200).json(book);
   } catch (error) {
+    Sentry.captureException(error);
+
     console.error(
       "Error fetching book:",
       error instanceof Error ? error.message : error,
@@ -186,6 +198,7 @@ app.post("/books", async (req, res) => {
 
     res.status(201).json(book);
   } catch (error) {
+    Sentry.captureException(error);
     console.error(
       "Error creating book:",
       error instanceof Error ? error.message : error,
@@ -238,6 +251,7 @@ app.put("/books/:id", async (req, res) => {
 
     return res.status(200).json(book);
   } catch (error) {
+    Sentry.captureException(error);
     console.error(
       "Error updating book:",
       error instanceof Error ? error.message : error,
@@ -277,6 +291,7 @@ app.delete("/books/:id", async (req, res) => {
       book,
     });
   } catch (error) {
+    Sentry.captureException(error);
     console.error("Full DELETE error:", error);
 
     res.status(500).json({
@@ -356,6 +371,7 @@ app.patch("/books/:id", async (req, res) => {
 
     res.status(200).json(book);
   } catch (error) {
+    Sentry.captureException(error);
     console.error(
       "Error updating book:",
       error instanceof Error ? error.message : error,
@@ -417,6 +433,7 @@ app.post("/loans", async (req, res) => {
 
     res.status(201).json(loan);
   } catch (error) {
+    Sentry.captureException(error);
     console.error(
       "Error creating loan:",
       error instanceof Error ? error.message : error
@@ -463,6 +480,7 @@ app.patch("/loans/:id/return", async (req, res) => {
       loan,
     });
   } catch (error) {
+    Sentry.captureException(error);
     console.error(
       "Error returning book:",
       error instanceof Error ? error.message : error
@@ -497,6 +515,7 @@ app.get("/stats", async (req, res) => {
 
     res.status(200).json(stats);
   } catch (error) {
+    Sentry.captureException(error);
     console.error(
       "Error fetching statistics:",
       error instanceof Error ? error.message : error
@@ -523,6 +542,12 @@ testBookModel();
 
 
 app.get("/authors/:id/books", async (req, res) => {
+  Sentry.addBreadcrumb({
+    message: "Fetch authors route",
+    level: "info",
+  });
+
+  Sentry.setTag("feature", "authors");
   try {
     const author = await Author.findByPk(req.params.id, {
       include: Book,
@@ -535,7 +560,8 @@ app.get("/authors/:id/books", async (req, res) => {
     }
 
     res.status(200).json(author);
-  } catch (error) {
+  } catch (error) {    
+    Sentry.captureException(error);
     console.error("Error fetching author's books:", error);
     res.status(500).json({
       message: "Internal server error",
@@ -565,6 +591,7 @@ app.get("/members/:id/loans", async (req, res) => {
 
     res.status(200).json(member);
   } catch (error) {
+    Sentry.captureException(error);
     console.error("Error fetching member loans:", error);
     res.status(500).json({
       message: "Internal server error",
@@ -572,6 +599,11 @@ app.get("/members/:id/loans", async (req, res) => {
   }
 });
 
+app.get("/debug-sentry", (req, res) => {
+  throw new Error("My first Sentry error!");
+});
+
+Sentry.setupExpressErrorHandler(app);
 
 app.listen(env.PORT, () => {
   console.log(`Server running on port ${env.PORT}`);
