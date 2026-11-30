@@ -1,5 +1,6 @@
 import "../instrument.js";
 import * as Sentry from "@sentry/node";
+import { reportError } from "./utils/reportError.js";
 import sequelize from "./sequelize.js";
 import { Op, type WhereOptions } from "sequelize";
 import Book from "./models/Book.js";
@@ -67,12 +68,6 @@ app.get("/", (req, res) => {
 });
 
 app.get("/books", async (req, res) => {
-  Sentry.addBreadcrumb({
-    message: "Fetch books route",
-    level: "info",
-  });
-
-  Sentry.setTag("feature", "books");
   const queryValidation = bookQuerySchema.safeParse(req.query);
 
   if (!queryValidation.success) {
@@ -101,7 +96,13 @@ app.get("/books", async (req, res) => {
       message: "Page must be positive and limit must be between 1 and 100",
     });
   }
+  Sentry.addBreadcrumb({
+    message: "Fetch books route",
+    level: "info",
+  });
 
+  Sentry.setTag("feature", "books");
+  
   try {
     const where: WhereOptions = {};
 
@@ -129,7 +130,7 @@ app.get("/books", async (req, res) => {
       books,
     });
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "books");
     console.error(
       "Error searching books:",
       error instanceof Error ? error.message : error,
@@ -152,7 +153,12 @@ app.get("/books/:id", async (req, res) => {
   }
 
   const { id } = idValidation.data;
+  Sentry.addBreadcrumb({
+    message: "Fetch books route",
+    level: "info",
+  });
 
+  Sentry.setTag("feature", "books");
   try {
     const book = await Book.findByPk(id);
 
@@ -164,7 +170,7 @@ app.get("/books/:id", async (req, res) => {
 
     res.status(200).json(book);
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "books");
 
     console.error(
       "Error fetching book:",
@@ -188,7 +194,12 @@ app.post("/books", async (req, res) => {
   }
 
   const { title, genre, published_year } = validation.data;
+  Sentry.addBreadcrumb({
+    message: "Fetch books route",
+    level: "info",
+  });
 
+  Sentry.setTag("feature", "books");
   try {
     const book = await Book.create({
       title: title.trim(),
@@ -198,7 +209,7 @@ app.post("/books", async (req, res) => {
 
     res.status(201).json(book);
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "books");
     console.error(
       "Error creating book:",
       error instanceof Error ? error.message : error,
@@ -233,7 +244,12 @@ app.put("/books/:id", async (req, res) => {
   }
 
   const { title, genre, published_year } = validation.data;
+  Sentry.addBreadcrumb({
+    message: "Fetch books route",
+    level: "info",
+  });
 
+  Sentry.setTag("feature", "books");
   try {
     const book = await Book.findByPk(id);
 
@@ -251,7 +267,7 @@ app.put("/books/:id", async (req, res) => {
 
     return res.status(200).json(book);
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "books");
     console.error(
       "Error updating book:",
       error instanceof Error ? error.message : error,
@@ -274,7 +290,12 @@ app.delete("/books/:id", async (req, res) => {
   }
 
   const { id } = idValidation.data;
+  Sentry.addBreadcrumb({
+    message: "Fetch books route",
+    level: "info",
+  });
 
+  Sentry.setTag("feature", "books");
   try {
     const book = await Book.findByPk(id);
 
@@ -291,7 +312,7 @@ app.delete("/books/:id", async (req, res) => {
       book,
     });
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "books");
     console.error("Full DELETE error:", error);
 
     res.status(500).json({
@@ -350,6 +371,12 @@ app.patch("/books/:id", async (req, res) => {
     });
   }
 
+  Sentry.addBreadcrumb({
+    message: "Fetch books route",
+    level: "info",
+  });
+
+  Sentry.setTag("feature", "books");
 
   try {
     const book = await Book.findByPk(id);
@@ -371,7 +398,7 @@ app.patch("/books/:id", async (req, res) => {
 
     res.status(200).json(book);
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "books");
     console.error(
       "Error updating book:",
       error instanceof Error ? error.message : error,
@@ -433,7 +460,7 @@ app.post("/loans", async (req, res) => {
 
     res.status(201).json(loan);
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "loans");
     console.error(
       "Error creating loan:",
       error instanceof Error ? error.message : error
@@ -456,7 +483,12 @@ app.patch("/loans/:id/return", async (req, res) => {
       message: "Invalid loan ID",
     });
   }
+  Sentry.addBreadcrumb({
+    message: "Fetch loans route",
+    level: "info",
+  });
 
+  Sentry.setTag("feature", "loans");
   try {
     const loan = await Loan.findOne({
       where: {
@@ -480,7 +512,7 @@ app.patch("/loans/:id/return", async (req, res) => {
       loan,
     });
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "loans");
     console.error(
       "Error returning book:",
       error instanceof Error ? error.message : error
@@ -493,6 +525,12 @@ app.patch("/loans/:id/return", async (req, res) => {
 });
 
 app.get("/stats", async (req, res) => {
+  Sentry.addBreadcrumb({
+    message: "Fetch stats route",
+    level: "info",
+  });
+
+  Sentry.setTag("feature", "stats");
   try {
     const stats = await Book.findOne({
       attributes: [
@@ -515,7 +553,7 @@ app.get("/stats", async (req, res) => {
 
     res.status(200).json(stats);
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "stats");
     console.error(
       "Error fetching statistics:",
       error instanceof Error ? error.message : error
@@ -561,7 +599,7 @@ app.get("/authors/:id/books", async (req, res) => {
 
     res.status(200).json(author);
   } catch (error) {    
-    Sentry.captureException(error);
+    reportError(error, "authors");
     console.error("Error fetching author's books:", error);
     res.status(500).json({
       message: "Internal server error",
@@ -571,6 +609,13 @@ app.get("/authors/:id/books", async (req, res) => {
 
 
 app.get("/members/:id/loans", async (req, res) => {
+  Sentry.addBreadcrumb({
+    message: "Fetch members route",
+    level: "info",
+  }); 
+  
+  Sentry.setTag("feature", "members");
+
   try {
     const member = await Member.findByPk(req.params.id, {
       include: [
@@ -591,7 +636,7 @@ app.get("/members/:id/loans", async (req, res) => {
 
     res.status(200).json(member);
   } catch (error) {
-    Sentry.captureException(error);
+    reportError(error, "members");
     console.error("Error fetching member loans:", error);
     res.status(500).json({
       message: "Internal server error",

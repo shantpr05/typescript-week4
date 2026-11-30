@@ -55,3 +55,9 @@ A breadcrumb records an action or event that happened before an error, helping u
 ### 5. When would you use each one?
 
 I would use breadcrumbs to understand what happened before an error occurred. I would use tags to identify which feature or route group is associated with an error and to filter issues in Sentry.
+
+### Exercise 6 – Centralized Error Reporting
+
+I created a reusable reportError() helper in src/utils/reportError.ts to centralize Sentry error reporting. It sets the feature tag and captures the exception using Sentry.
+
+This avoids repeating the same error-reporting code in every route and makes the code easier to maintain. I tested it by temporarily using an incorrect database password and confirmed that the error was captured in Sentry with the correct feature tag.
