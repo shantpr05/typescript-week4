@@ -1,141 +1,161 @@
-## Week 10 – Sequelize ORM
+# Week 11 – Sentry Error Monitoring
 
-### Overview
+## Overview
 
-This assignment converts the existing Express and PostgreSQL application to use Sequelize, an Object-Relational Mapper (ORM).
+This assignment focuses on integrating **Sentry** into a TypeScript, Express.js and Sequelize application to monitor errors, track application issues and improve error handling.
 
-Sequelize allows the application to interact with PostgreSQL using JavaScript/TypeScript models instead of writing raw SQL queries for every database operation.
+The implementation demonstrates how to capture exceptions, add contextual information using breadcrumbs and tags, validate requests, and handle expected errors without reporting them as application bugs.
 
-### Technologies Used
+## Technologies Used
 
-- Node.js
 - TypeScript
+- Node.js
 - Express.js
+- Sequelize
 - PostgreSQL
-- Sequelize ORM
-- Docker
 - Zod
+- Sentry (`@sentry/node`)
+- Docker
 
-### Project Structure
+## Features Implemented
+
+### 1. Sentry Configuration
+- Configured Sentry using `instrument.ts`.
+- Loaded the Sentry DSN from environment variables.
+- Configured development and production environments.
+- Kept sensitive configuration in `.env`, excluded from Git.
+
+### 2. Error Monitoring
+- Centralized error reporting using a reusable `reportError()` helper.
+- Captured application exceptions in Sentry.
+- Added breadcrumbs to provide context about application requests.
+- Used feature tags to identify where errors occurred.
+
+### 3. Error Handling and Validation
+- Added custom Express error handling middleware.
+- Used Zod to validate request data and route parameters.
+- Returned appropriate HTTP status codes for validation and application errors.
+
+### 4. Exercise 9 – Error Investigation and Fix
+
+Investigated an error caused by requesting a book that did not exist.
+
+Sentry identified the issue:
+
+`Cannot read properties of null (reading 'getDataValue')`
+
+The stack trace identified the failing line, and the breadcrumb showed the requested ID.
+
+**Implemented solution:**
+- Existing book ID: `200 OK`
+- Non-existing book ID: `404 Not Found`
+- Invalid book ID: `400 Bad Request`
+- Unexpected errors: captured and reported to Sentry.
+
+Expected validation and not-found errors are handled without creating unnecessary Sentry issues.
+
+## Project Structure
 
 ```text
-src/
-├── models/
-│   ├── Author.ts
-│   ├── Book.ts
-│   ├── Loan.ts
-│   └── Member.ts
-├── sequelize.ts
-└── index.ts
-
-screenshots/
-ANSWERS.md
-QUERIES.md
+typescript-week4/
+├── instrument.ts
+├── src/
+│   ├── index.ts
+│   └── utils/
+│       └── reportError.ts
+├── screenshots/
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
 ```
 
-### Database Models and Associations
+## Setup Instructions
 
-The application contains four Sequelize models:
+### Prerequisites
+- Node.js and npm
+- PostgreSQL
+- Docker (if using the project's Docker database setup)
+- A Sentry account and project
 
-- **Book** – stores book information.
-- **Author** – stores author information.
-- **Member** – stores library member information.
-- **Loan** – stores borrowing and returning information.
+### 1. Clone the repository
 
-The following associations are configured:
+```bash
+git clone https://github.com/shantpr05/ypescript-week4.git
+cd typescript-week4
+```
 
-- One Author can have many Books.
-- One Book belongs to one Author.
-- Members and Books have a many-to-many relationship through the Loan model.
-- Each Loan belongs to one Member and one Book.
-
-The `loans` table acts as a junction table and stores additional information about each borrowing transaction, including `borrowed_at` and `returned_at`.
-
-### Implemented API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/books` | Get all books with author information |
-| GET | `/books/:id` | Get a book by ID |
-| POST | `/books` | Create a book |
-| PUT | `/books/:id` | Update a book |
-| PATCH | `/books/:id` | Partially update a book |
-| DELETE | `/books/:id` | Delete a book |
-| GET | `/authors/:id/books` | Get an author with associated books |
-| GET | `/members/:id/loans` | Get a member with borrowed books |
-| POST | `/loans` | Create a new loan |
-| PATCH | `/loans/:id/return` | Return a borrowed book |
-| GET | `/stats` | Get book statistics |
-
-### Sequelize Features Practised
-
-- Creating Sequelize models.
-- Configuring a PostgreSQL database connection.
-- Defining one-to-many and many-to-many associations.
-- Using eager loading with `include`.
-- Using `findAll()`, `findByPk()`, `findOne()`, `create()`, `update()` and `destroy()`.
-- Using aggregate functions such as `COUNT`, `MIN` and `MAX`.
-- Understanding generated SQL queries.
-- Using junction tables for many-to-many relationships.
-- Handling database errors and API responses.
-
-### Running the Project
-
-1. Install dependencies:
+### 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-2. Configure your `.env` file with the PostgreSQL connection details:
+### 3. Configure environment variables
+
+Create a `.env` file using `.env.example` as a reference.
+
+Add your database configuration and Sentry DSN.
 
 ```env
-DB_USER=root
-DB_HOST=localhost
-DB_DATABASE=library
-DB_PASSWORD=your_password
-DB_PORT=5432
-PORT=3000
+SENTRY_DSN=your_sentry_dsn
+NODE_ENV=development
 ```
 
-3. Start the PostgreSQL Docker services:
+Use your own database environment values as required by the project.
 
-```bash
-docker compose up -d
-```
+**Note:** Never commit your actual `.env` file or expose your Sentry DSN.
 
-4. Start the development server:
+### 4. Start the application
 
 ```bash
 npm run dev
 ```
 
-The API runs at:
+## Available Scripts
 
-```text
-http://localhost:3000
-```
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run lint` | Run ESLint |
 
-### Validation
+## Verification
 
-Run TypeScript type checking:
+The following scenarios were manually tested using Insomnia:
+
+| Scenario | Expected result |
+|---|---|
+| Existing book ID | 200 OK |
+| Missing book ID | 404 Not Found |
+| Invalid book ID (`abc`) | 400 Bad Request |
+| Debug route in development | Error captured by Sentry |
+| Debug route in production | 404 Not Found |
+
+TypeScript type checking completed successfully using:
 
 ```bash
 npm run typecheck
 ```
 
-Run ESLint:
+## Screenshots
 
-```bash
-npm run lint
-```
+The `screenshots/` directory contains evidence of the Sentry exercises, including:
 
-### Assignment Documentation
+- Initial error capture
+- Database error monitoring
+- Feature-based filtering
+- Zod validation
+- Development and production environment testing
 
-- `ANSWERS.md` – answers for Skill 1 and the Skill 4 junction table question.
-- `QUERIES.md` – generated Sequelize SQL queries and equivalent SQL queries.
-- `screenshots/` – screenshots of Insomnia API tests and responses.
+## Learning Outcomes
 
-### Conclusion
+Through this assignment, I gained practical experience in:
 
-This assignment provided practical experience in integrating Sequelize with an existing Express and PostgreSQL application, defining model relationships, performing CRUD operations, implementing eager loading and using ORM methods for database queries.
+- Integrating Sentry into a TypeScript backend application.
+- Monitoring and investigating application errors.
+- Understanding stack traces and breadcrumbs.
+- Implementing structured error handling.
+- Validating API requests with Zod.
+- Handling missing database records safely.
+- Distinguishing expected client errors from unexpected server errors.
