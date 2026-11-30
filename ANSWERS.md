@@ -58,6 +58,16 @@ I would use breadcrumbs to understand what happened before an error occurred. I 
 
 ### Exercise 6 – Centralized Error Reporting
 
+ ## 6.You now send each error to Sentry. What does each tool give you that the other doesn't?
+
 I created a reusable reportError() helper in src/utils/reportError.ts to centralize Sentry error reporting. It sets the feature tag and captures the exception using Sentry.
 
 This avoids repeating the same error-reporting code in every route and makes the code easier to maintain. I tested it by temporarily using an incorrect database password and confirmed that the error was captured in Sentry with the correct feature tag.
+
+### Exercise 7 – Zod Error Handling
+
+## Why is it a problem if Sentry fills up with errors that aren't bugs? Think about what happens when you get 200 alert emails a day.
+
+I added a custom Express error handler to check whether the error is a ZodError. Validation errors return 400 Bad Request with validation details and are not reported to Sentry. Unexpected errors are reported through the reportError() helper and return 500 Internal Server Error.
+
+I tested this by sending an invalid book payload. The API returned 400 Bad Request, and no new issue appeared in Sentry. This prevents expected client validation errors from being treated as production bugs.

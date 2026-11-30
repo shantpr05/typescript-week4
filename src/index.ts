@@ -11,13 +11,13 @@ import "dotenv/config";
 import { env } from "./env.js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import express from "express";
+import express, { ErrorRequestHandler } from "express";
 import {
   bookIdSchema,
   bookQuerySchema,
   bookSchema,
 } from "./schemas.js";
-import { z } from "zod";
+import { z, ZodError } from "zod";
 async function testDatabaseConnection() {
   try {
     await sequelize.authenticate();
@@ -648,7 +648,23 @@ app.get("/debug-sentry", (req, res) => {
   throw new Error("My first Sentry error!");
 });
 
-Sentry.setupExpressErrorHandler(app);
+const customErrorHandler: ErrorRequestHandler = (err: unknown, req, res, next) => {
+  if (err instanceof ZodError) {
+    return res.status(400).json({
+      message: "Validation error",
+      errors: err.issues,
+    });
+  }
+
+  reportError(err, "server");
+
+  return res.status(500).json({
+    message: "Internal server error",
+  });
+};
+
+app.use(customErrorHandler);
+
 
 app.listen(env.PORT, () => {
   console.log(`Server running on port ${env.PORT}`);
