@@ -66,8 +66,22 @@ This avoids repeating the same error-reporting code in every route and makes the
 
 ### Exercise 7 – Zod Error Handling
 
-## Why is it a problem if Sentry fills up with errors that aren't bugs? Think about what happens when you get 200 alert emails a day.
+## Question: Why is it a problem if Sentry fills up with errors that aren't bugs? Think about what happens when you get 200 alert emails a day.
 
 I added a custom Express error handler to check whether the error is a ZodError. Validation errors return 400 Bad Request with validation details and are not reported to Sentry. Unexpected errors are reported through the reportError() helper and return 500 Internal Server Error.
 
+## Question: Name one other kind of error that shouldn't go to Sentry, and one that always should.
+
 I tested this by sending an invalid book payload. The API returned 400 Bad Request, and no new issue appeared in Sentry. This prevents expected client validation errors from being treated as production bugs.
+
+### Exercise 8 – Environment Configuration
+
+## Question: Why would a team want to see development and production errors separately?
+
+I configured Sentry to use the NODE_ENV environment variable to distinguish between development and production environments. I tested both environments and confirmed that Sentry displays the correct environment tag for captured errors.
+
+## Question: What could go wrong if /debug-sentry were left open in production?
+
+I also restricted the /debug-sentry route so it is only registered when NODE_ENV is not production. In development, the route generates a test error and sends it to Sentry. In production, the route returns 404 Not Found because it is not registered.
+
+This prevents the intentional error-testing endpoint from being exposed in production.

@@ -644,9 +644,11 @@ app.get("/members/:id/loans", async (req, res) => {
   }
 });
 
-app.get("/debug-sentry", (req, res) => {
-  throw new Error("My first Sentry error!");
-});
+if (process.env.NODE_ENV !== "production") {
+  app.get("/debug-sentry", (req, res) => {
+    throw new Error("My first Sentry error!");
+  });
+}
 
 const customErrorHandler: ErrorRequestHandler = (err: unknown, req, res, next) => {
   if (err instanceof ZodError) {
