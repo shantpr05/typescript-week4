@@ -1,4 +1,4 @@
-# Week 11 – Sentry Error Monitoring
+# Week 11 – Catching Bugs in Production with Sentry
 
 ## Overview
 
