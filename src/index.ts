@@ -473,8 +473,6 @@ app.post("/loans", async (req, res) => {
 });
 
 
-
-
 app.patch("/loans/:id/return", async (req, res) => {
   const id = Number(req.params.id);
 
@@ -650,6 +648,42 @@ if (process.env.NODE_ENV !== "production") {
   });
 }
 
+app.get("/items/:id", async (req, res) => {
+  Sentry.addBreadcrumb({
+    message: `Fetch item ${req.params.id}`,
+    level: "info",
+  });
+
+  try {
+    const id = z.number().int().positive().parse(Number(req.params.id));
+
+    const book = await Book.findByPk(id);
+
+    if (!book) {
+      return res.status(404).json({
+        message: "Book not found",
+      });
+    }
+    // Intentional bug for Exercise 9: no check for a missing book
+    return res.status(200).json({
+      ...book.toJSON(),
+      title: book.getDataValue("title").toUpperCase(),
+    });
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return res.status(400).json({
+        message: "Invalid item ID",
+        errors: error.issues,
+      });
+    }
+
+    reportError(error, "items");
+
+    return res.status(500).json({
+      error: "Something went wrong",
+    });
+  }
+});
 const customErrorHandler: ErrorRequestHandler = (err: unknown, req, res, next) => {
   if (err instanceof ZodError) {
     return res.status(400).json({

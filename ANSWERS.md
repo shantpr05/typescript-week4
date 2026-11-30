@@ -85,3 +85,21 @@ I configured Sentry to use the NODE_ENV environment variable to distinguish betw
 I also restricted the /debug-sentry route so it is only registered when NODE_ENV is not production. In development, the route generates a test error and sends it to Sentry. In production, the route returns 404 Not Found because it is not registered.
 
 This prevents the intentional error-testing endpoint from being exposed in production.
+
+### Exercise 9 – Incident Report
+
+## Question: What happened?**
+
+When I requested `/items/999999`, the book did not exist in the database. The API returned a 500 Internal Server Error instead of a meaningful response.
+
+## Question: How Sentry helped
+
+Sentry captured a TypeError: `Cannot read properties of null (reading 'getDataValue')`. The stack trace identified the failing line in `src/index.ts`, and the breadcrumb `Fetch item 999999` showed which ID caused the error.
+
+## Question: The fix
+
+I added Zod validation to check that the ID is a positive integer and added a check for a missing book after querying the database. Invalid IDs now return 400 Bad Request, missing books return 404 Not Found, and existing books return 200 OK. Expected validation and not-found errors are not reported to Sentry.
+
+## Question: Prevention
+
+I could have caught this issue earlier by writing unit and integration tests for existing IDs, missing IDs, and invalid IDs. Checking for null database results and validating route parameters would also prevent this type of error.
