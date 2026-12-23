@@ -55,6 +55,7 @@ Loan.belongsTo(Book, {
 });
 
 const app = express();
+app.disable("x-powered-by");
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
