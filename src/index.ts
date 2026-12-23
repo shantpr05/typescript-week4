@@ -563,7 +563,7 @@ app.get("/stats", async (req, res) => {
   }
 });
 
-testDatabaseConnection();
+void testDatabaseConnection();
 async function testBookModel() {
   try {
     const books = await Book.findAll();
