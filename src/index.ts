@@ -574,7 +574,7 @@ async function testBookModel() {
     console.error("Error fetching books:", error);
   }
 }
-testBookModel();
+void testBookModel();
 
 
 app.get("/authors/:id/books", async (req, res) => {
