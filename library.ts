@@ -1,7 +1,7 @@
 
 import { z } from "zod";
 
-const copies: number = 3;
+const copies: number = "three";
 
 export const BookTitleSchema = z.enum([
   "dune",
