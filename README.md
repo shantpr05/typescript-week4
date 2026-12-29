@@ -1,161 +1,126 @@
-# Week 11 – Catching Bugs in Production with Sentry
+# Week 11 – Code Quality with SonarQube
 
-## Overview
+## Project Overview
 
-This assignment focuses on integrating **Sentry** into a TypeScript, Express.js and Sequelize application to monitor errors, track application issues and improve error handling.
+This assignment focuses on improving code quality and reliability in the TypeScript backend project.
 
-The implementation demonstrates how to capture exceptions, add contextual information using breadcrumbs and tags, validate requests, and handle expected errors without reporting them as application bugs.
+I used **SonarQube** to analyse the source code, **Vitest** to run automated tests and measure code coverage, and **Sentry** to monitor application errors.
+
+The goal was to identify and fix code quality issues, improve test coverage and understand how these tools support software development.
 
 ## Technologies Used
 
-- TypeScript
-- Node.js
-- Express.js
-- Sequelize
-- PostgreSQL
-- Zod
-- Sentry (`@sentry/node`)
-- Docker
+- **TypeScript** – Main programming language.
+- **Node.js** – JavaScript runtime.
+- **Express** – Backend web framework.
+- **PostgreSQL** – Database.
+- **Docker and Docker Compose** – Running services in containers.
+- **Vitest** – Automated testing and code coverage.
+- **SonarQube** – Static code analysis and quality gate.
+- **Sentry** – Application error monitoring.
+- **Zod** – Data validation.
 
-## Features Implemented
+## SonarQube Setup
 
-### 1. Sentry Configuration
-- Configured Sentry using `instrument.ts`.
-- Loaded the Sentry DSN from environment variables.
-- Configured development and production environments.
-- Kept sensitive configuration in `.env`, excluded from Git.
+SonarQube runs in Docker and is available locally at:
 
-### 2. Error Monitoring
-- Centralized error reporting using a reusable `reportError()` helper.
-- Captured application exceptions in Sentry.
-- Added breadcrumbs to provide context about application requests.
-- Used feature tags to identify where errors occurred.
+`http://localhost:9000`
 
-### 3. Error Handling and Validation
-- Added custom Express error handling middleware.
-- Used Zod to validate request data and route parameters.
-- Returned appropriate HTTP status codes for validation and application errors.
+The project configuration is stored in `sonar-project.properties`.
 
-### 4. Exercise 9 – Error Investigation and Fix
+This file contains settings such as the project key, source directories, test directories and coverage report location.
 
-Investigated an error caused by requesting a book that did not exist.
+## Installation
 
-Sentry identified the issue:
-
-`Cannot read properties of null (reading 'getDataValue')`
-
-The stack trace identified the failing line, and the breadcrumb showed the requested ID.
-
-**Implemented solution:**
-- Existing book ID: `200 OK`
-- Non-existing book ID: `404 Not Found`
-- Invalid book ID: `400 Bad Request`
-- Unexpected errors: captured and reported to Sentry.
-
-Expected validation and not-found errors are handled without creating unnecessary Sentry issues.
-
-## Project Structure
-
-```text
-typescript-week4/
-├── instrument.ts
-├── src/
-│   ├── index.ts
-│   └── utils/
-│       └── reportError.ts
-├── screenshots/
-├── .env.example
-├── .gitignore
-├── package.json
-└── README.md
-```
-
-## Setup Instructions
-
-### Prerequisites
-- Node.js and npm
-- PostgreSQL
-- Docker (if using the project's Docker database setup)
-- A Sentry account and project
-
-### 1. Clone the repository
+Clone the repository and install the dependencies:
 
 ```bash
-git clone https://github.com/shantpr05/ypescript-week4.git
+git clone https://github.com/shantpr05/typescript-week4.git
 cd typescript-week4
-```
-
-### 2. Install dependencies
-
-```bash
 npm install
 ```
 
-### 3. Configure environment variables
+Create a local `.env` file using `.env.example` as a reference. Add your own environment values. Do not commit passwords, tokens or other secrets.
 
-Create a `.env` file using `.env.example` as a reference.
+## Running Docker
 
-Add your database configuration and Sentry DSN.
-
-```env
-SENTRY_DSN=your_sentry_dsn
-NODE_ENV=development
-```
-
-Use your own database environment values as required by the project.
-
-**Note:** Never commit your actual `.env` file or expose your Sentry DSN.
-
-### 4. Start the application
+Start the Docker services:
 
 ```bash
-npm run dev
+docker compose up -d
 ```
 
-## Available Scripts
-
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the development server |
-| `npm run typecheck` | Check TypeScript types |
-| `npm run lint` | Run ESLint |
-
-## Verification
-
-The following scenarios were manually tested using Insomnia:
-
-| Scenario | Expected result |
-|---|---|
-| Existing book ID | 200 OK |
-| Missing book ID | 404 Not Found |
-| Invalid book ID (`abc`) | 400 Bad Request |
-| Debug route in development | Error captured by Sentry |
-| Debug route in production | 404 Not Found |
-
-TypeScript type checking completed successfully using:
+Check running containers:
 
 ```bash
-npm run typecheck
+docker ps
 ```
+
+## Running Tests
+
+Run all automated tests:
+
+```bash
+npm test
+```
+
+Run tests with code coverage:
+
+```bash
+npm run test:coverage
+```
+
+Vitest generates a coverage report that SonarQube can import.
+
+## Running SonarQube Analysis
+
+Run the SonarQube analysis:
+
+```bash
+npm run sonar
+```
+
+The script runs the tests with coverage first and then starts the SonarQube scanner.
+
+The `&&` operator ensures that the SonarQube analysis only runs if the tests complete successfully.
+
+After the analysis, open the SonarQube dashboard:
+
+`http://localhost:9000`
+
+Select the project **Items Project** to review code quality, issues, coverage and the quality gate.
+
+## What I Worked On
+
+During this assignment, I:
+
+- Configured SonarQube to analyse the TypeScript project.
+- Connected the Vitest coverage report to SonarQube.
+- Added automated tests for the application and quality gate demonstration code.
+- Reviewed and fixed issues reported by SonarQube.
+- Improved error handling for database and model initialization promises.
+- Disabled the Express `X-Powered-By` response header.
+- Reviewed code coverage and quality gate results.
+- Used `.gitignore` to exclude generated files and local configuration.
+- Reviewed how Sentry helps monitor errors when the application is running.
+
+## Tools and Their Purposes
+
+| Tool | Purpose |
+|---|---|
+| SonarQube | Analyses source code and identifies code quality issues. |
+| Vitest | Tests application functionality and measures coverage. |
+| Sentry | Monitors runtime errors in the application. |
+
+## Results
+
+The project initially failed the SonarQube quality gate because some conditions, including code coverage, were not fulfilled.
+
+After reviewing the analysis, fixing issues and adding tests, I improved the project and achieved a passing quality gate.
+
+The assignment helped me understand the importance of automated testing, static code analysis and runtime error monitoring.
 
 ## Screenshots
 
-The `screenshots/` directory contains evidence of the Sentry exercises, including:
+Screenshots showing the assignment work and SonarQube results are available in the `screenshots` folder.
 
-- Initial error capture
-- Database error monitoring
-- Feature-based filtering
-- Zod validation
-- Development and production environment testing
-
-## Learning Outcomes
-
-Through this assignment, I gained practical experience in:
-
-- Integrating Sentry into a TypeScript backend application.
-- Monitoring and investigating application errors.
-- Understanding stack traces and breadcrumbs.
-- Implementing structured error handling.
-- Validating API requests with Zod.
-- Handling missing database records safely.
-- Distinguishing expected client errors from unexpected server errors.
