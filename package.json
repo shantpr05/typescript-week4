@@ -4,6 +4,10 @@
   "description": "This assignment focuses on understanding database relationships and practising SQL queries using PostgreSQL. It builds on the previous week's work with Docker, PostgreSQL, pgAdmin, and the Country Club database.",
   "main": "index.js",
   "type": "module",
+
+  "engines": {
+  "node": ">=22.0.0"
+ },
   "scripts": {
     "start": "node index.js",
     "dev": "tsx watch src/index.ts",
