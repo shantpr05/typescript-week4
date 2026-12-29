@@ -24,6 +24,16 @@ services:
     volumes:
       - pgadmin_data:/var/lib/pgadmin
 
+  sonarqube:
+    image: sonarqube
+    container_name: my-sonarqube
+    restart: always
+    ports:
+      - "9000:9000"
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+
 volumes:
   postgres_data:
   pgadmin_data:
+  sonarqube_data:

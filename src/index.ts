@@ -54,7 +54,7 @@ Loan.belongsTo(Book, {
   foreignKey: "book_id",
 });
 
-const app = express();
+export const app = express();
 app.disable("x-powered-by");
 
 const __filename = fileURLToPath(import.meta.url);
@@ -564,7 +564,6 @@ app.get("/stats", async (req, res) => {
   }
 });
 
-void testDatabaseConnection();
 async function testBookModel() {
   try {
     const books = await Book.findAll();
@@ -575,7 +574,7 @@ async function testBookModel() {
     console.error("Error fetching books:", error);
   }
 }
-void testBookModel();
+
 
 
 app.get("/authors/:id/books", async (req, res) => {
@@ -703,6 +702,3 @@ const customErrorHandler: ErrorRequestHandler = (err: unknown, req, res, next) =
 app.use(customErrorHandler);
 
 
-app.listen(env.PORT, () => {
-  console.log(`Server running on port ${env.PORT}`);
-});

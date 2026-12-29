@@ -1,105 +1,81 @@
-# Week 11 – Catching Bugs in Production with Sentry Answers
+# Week 11 – Code Quality with SonarQube Question and Answers
 
-## Exercise 2
+### 1. What does docker ps show you? Which columns tell you that SonarQube is running, and on which port?
 
-### 1. You didn't add any extra information to this error yourself. List everything Sentry recorded anyway.
+The docker ps command shows all currently running Docker containers. The STATUS column tells me whether the container is running. The PORTS column shows which ports are mapped between my computer and the container. SonarQube was available on port 9000, so I could open it in my browser using http://localhost:9000.
 
-Sentry automatically recorded the following information:
+### 2. Why run SonarQube in Docker instead of installing it directly on your computer?
 
-Error message: My first Sentry error!
+Running SonarQube in Docker is easier because I don't need to install and configure all its dependencies directly on my computer. Docker keeps the environment separate and makes it easier to start, stop and manage SonarQube. It also makes the setup more consistent across different computers.
 
-File and line number: src/index.ts:578:9.
+### 3. Did your project pass or fail the quality gate? How many issues did SonarQube find?
 
-Stack trace: The sequence of function calls leading to the error.
+My project initially failed the quality gate because some conditions were not fulfilled, including code coverage. I worked on fixing the reported issues and adding tests. After making improvements, my quality gate passed.
 
-Node.js version: v24.14.0.
+SonarQube initially reported open issues, but I worked on fixing them until the open issue count reached zero.
 
-Operating system: Windows 10.0.26200.
+### 4. Depending on the version, SonarQube groups issues either by quality (Security, Reliability, Maintainability) or by type (Vulnerability, Bug, Code Smell). Explain each of the three groups your SonarQube uses, with an example.
 
-Environment: production.
+My SonarQube version groups issues into Security, Reliability and Maintainability.
 
-HTTP request: GET /debug-sentry.
+Security: Problems that could make an application vulnerable to attacks. For example, exposing passwords or sensitive information in the source code.
 
-Request URL: http://localhost:3000/debug-sentry.
+Reliability: Problems that could cause the application to behave incorrectly or crash. For example, not handling a database connection error properly.
 
-Transaction: GET /debug-sentry.
+Maintainability: Problems that make code difficult to understand or maintain. For example, duplicated code or unnecessary complexity.
 
-Browser/client: PostmanRuntime 7.53.0.
+These categories help developers understand what kind of problems they need to fix.
 
-Request headers and body.
+### 5. SonarQube, your tests and Sentry all help you find problems. What does each one find that the others can't?
 
-Breadcrumbs: Previous events, including database connection and console information.
+SonarQube: Finds code quality problems, security issues, bugs and code smells by analysing the source code.
 
-Timestamp: Date and time when the error occurred.
+Vitest: Runs automated tests to check whether the application behaves as expected. It helps find errors in the functionality.
 
-Additional context: Runtime, memory, CPU, device and user information.
+Sentry: Monitors errors that happen when the application is running. It helps developers identify runtime exceptions and understand what went wrong.
 
-## Exercise 3 – Order matters
+They have different purposes and work together to improve the application.
 
-### 2. What happened when the handler was above the routes, and why?
+### 6. Your package.json goes to GitHub. What could someone do with your SonarQube token if they found it there? What about a database password or a Sentry DSN?
 
-The Sentry issue showed two events after testing. Express processes middleware and routes in the order they are registered. When the Sentry error handler is placed before the routes, it cannot catch errors passed to the error-handling middleware from routes registered later. Therefore, the Sentry error handler should be placed after all routes to capture errors correctly.
+If someone finds my SonarQube token, they might be able to access or modify SonarQube information with the permissions given to that token.
 
-## Exercise 4 – Capturing errors in catch blocks
+If someone finds my database password, they could potentially connect to my database and access, change or delete data.
 
-### 3. Why didn't errors inside try/catch automatically reach the Sentry Express error handler?
+If someone finds my Sentry DSN, they could potentially send unwanted events to my Sentry project or misuse its event quota.
 
-The try/catch block handles the errors locally. Because the errors are caught, they are not automatically passed to Express's error-handling middleware. Therefore, I used Sentry.captureException(error) inside each database route's catch block to send the errors to Sentry.
+That is why sensitive information should be stored in environment variables in a .env file and that file should be added to .gitignore. Secrets should never be committed to GitHub.
 
-## Exercise 5 – Breadcrumbs and tags
+### 7. Why is it better to put settings like the project key in sonar-project.properties instead of writing everything in one long command?
 
-### 4. What is the difference between a breadcrumb and a tag?
+It is better because the configuration is stored in one place and is easier to read, understand and maintain. I don't need to remember or write a long command every time I run SonarQube. It also makes the project configuration easier for other developers to use.
 
-A breadcrumb records an action or event that happened before an error, helping us understand the sequence of events leading to the error. A tag adds searchable information to an error, allowing us to filter and group issues by feature.
+### 8. What changed in the numbers, and why? Why is it a problem when a tool reports issues in code you didn't write?
 
-### 5. When would you use each one?
+The numbers changed when I fixed code quality issues and added tests. The number of open issues decreased, and the coverage percentage changed as I added tests.
 
-I would use breadcrumbs to understand what happened before an error occurred. I would use tags to identify which feature or route group is associated with an error and to filter issues in Sentry.
+It is a problem when a tool reports issues in code I didn't write because third-party libraries or generated files can produce warnings that are not related to my own code. It can make the report confusing and hide the important problems in my project. That is why exclusions are useful.
 
-### Exercise 6 – Centralized Error Reporting
+### 9. Why run your tests after every fix, even when the change looks small?
 
- ## 6.You now send each error to Sentry. What does each tool give you that the other doesn't?
+I run tests after every fix to make sure the changes work correctly and do not break existing functionality. Even a small change can introduce new errors. Running tests regularly helps me find problems early.
 
-I created a reusable reportError() helper in src/utils/reportError.ts to centralize Sentry error reporting. It sets the feature tag and captures the exception using Sentry.
+### 10. Choose one of your fixes. Is the code easier to read now? Explain why or why not.
 
-This avoids repeating the same error-reporting code in every route and makes the code easier to maintain. I tested it by temporarily using an incorrect database password and confirmed that the error was captured in Sentry with the correct feature tag.
+One of my fixes was handling the database connection promise properly. I used void when calling the function because the promise was intentionally not awaited.
 
-### Exercise 7 – Zod Error Handling
+This makes the intention clearer and helps address the issue reported by SonarQube. The code is easier to understand because it shows that the promise is intentionally handled without awaiting it.
 
-## Question: Why is it a problem if Sentry fills up with errors that aren't bugs? Think about what happens when you get 200 alert emails a day.
+### 11. Compare the coverage percentage in SonarQube with the table Vitest prints. Are they the same? If not, why might they differ?
 
-I added a custom Express error handler to check whether the error is a ZodError. Validation errors return 400 Bad Request with validation details and are not reported to Sentry. Unexpected errors are reported through the reportError() helper and return 500 Internal Server Error.
+The coverage percentages in SonarQube and Vitest may not always be the same. Vitest calculates coverage using the test coverage report, while SonarQube imports the coverage report and analyses the files included in its configuration.
 
-## Question: Name one other kind of error that shouldn't go to Sentry, and one that always should.
+They can differ because of different file inclusions, exclusions, source paths or coverage metrics. For example, one report might include generated files while the other excludes them.
 
-I tested this by sending an invalid book payload. The API returned 400 Bad Request, and no new issue appeared in Sentry. This prevents expected client validation errors from being treated as production bugs.
+### 12. Why does the script use && between the two commands? What happens if a test fails?
 
-### Exercise 8 – Environment Configuration
+The && operator makes sure that the second command runs only if the first command finishes successfully.
 
-## Question: Why would a team want to see development and production errors separately?
+In my script, the tests run first and SonarQube analysis runs afterwards.
 
-I configured Sentry to use the NODE_ENV environment variable to distinguish between development and production environments. I tested both environments and confirmed that Sentry displays the correct environment tag for captured errors.
-
-## Question: What could go wrong if /debug-sentry were left open in production?
-
-I also restricted the /debug-sentry route so it is only registered when NODE_ENV is not production. In development, the route generates a test error and sends it to Sentry. In production, the route returns 404 Not Found because it is not registered.
-
-This prevents the intentional error-testing endpoint from being exposed in production.
-
-### Exercise 9 – Incident Report
-
-## Question: What happened?**
-
-When I requested `/items/999999`, the book did not exist in the database. The API returned a 500 Internal Server Error instead of a meaningful response.
-
-## Question: How Sentry helped
-
-Sentry captured a TypeError: `Cannot read properties of null (reading 'getDataValue')`. The stack trace identified the failing line in `src/index.ts`, and the breadcrumb `Fetch item 999999` showed which ID caused the error.
-
-## Question: The fix
-
-I added Zod validation to check that the ID is a positive integer and added a check for a missing book after querying the database. Invalid IDs now return 400 Bad Request, missing books return 404 Not Found, and existing books return 200 OK. Expected validation and not-found errors are not reported to Sentry.
-
-## Question: Prevention
-
-I could have caught this issue earlier by writing unit and integration tests for existing IDs, missing IDs, and invalid IDs. Checking for null database results and validating route parameters would also prevent this type of error.
+If a test fails, the first command returns an error and the SonarQube analysis will not run. This prevents analysing the project when the tests have failed.

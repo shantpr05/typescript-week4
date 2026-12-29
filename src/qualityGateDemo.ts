@@ -1,4 +1,7 @@
 export function qualityGateDemo(): string {
-  const unusedValue = "not used";
   return "This is a demo";
+}
+
+export function calculateDiscount(price: number): number {
+  return price * 0.9;
 }
