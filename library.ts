@@ -131,4 +131,3 @@ export function borrowBooks(
   );
 }
 
-const copies: number = "three";
