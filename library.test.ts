@@ -87,5 +87,12 @@ describe("Library Unit Tests", () => {
     expect(loan.loanId).toBeGreaterThanOrEqual(1000);
     expect(loan.loanId).toBeLessThanOrEqual(9999);
   });
+
+  test("findBook returns 5 copies for dune", () => {
+    expect(findBook("dune")).toEqual({
+      title: "dune",
+      copiesAvailable: 5,
+    });
+  });
   
 });
