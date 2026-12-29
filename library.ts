@@ -1,8 +1,6 @@
 
 import { z } from "zod";
 
-const copies: number = "three";
-
 export const BookTitleSchema = z.enum([
   "dune",
   "neuromancer",
@@ -132,3 +130,5 @@ export function borrowBooks(
     }),
   );
 }
+
+const copies: number = "three";
