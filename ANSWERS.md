@@ -1,74 +1,52 @@
-# Week 10 – Unit Tests, Integration Tests and Zod Answers
+# Week 12 – Continuous Integration with GitHub Actions Answers
 
-## Exercise 1: A new pizza on the menu
+### Question: What do on ,runs-on ,when you only pushed the branch?
+Question	Answer
+### on	
+Defines which GitHub events trigger the workflow.
+### runs-on
+Defines the machine/runner where the job runs.
+### strategy.matrix	
+Runs the job with multiple configurations, such as different Node versions.
+###steps	
+The individual actions and commands executed in a job.
+### Why did nothing happen when you only pushed the branch?	
+The workflow listens for pushes to week12/ci and pull requests targeting week12/ci. A push to a different branch does not match those filters.
 
-### 1. Which schema stopped it, and what does this tell us about TypeScript types versus Zod checks?
+### Question: Why can a test pass on your laptop but fail in CI? Think of why the video's first run failed.
 
-The PizzaTypeSchema stopped the input because vegetarian was not included in the allowed pizza types. TypeScript checks types during development and compilation, whereas Zod validates actual values at runtime. Vitest can execute the code even when TypeScript displays a type error because Vitest transforms TypeScript without necessarily performing type checking.
-### Write one more test: orderPizza("vegetarian") returns true. Which file does it belong in, and why?
+A test can pass locally but fail in CI because the environments may be different. They might use different Node.js versions, operating systems, dependencies or environment variables. CI also starts with a clean environment, so missing files, incorrect configurations or dependencies that were only installed locally can cause failures.
 
-It belongs in pizzashop.integration.test.ts because orderPizza combines multiple functions (createPizza, sendOrder and chargeCustomer). We are testing how they work together, not just one function.
+## Exercise 2 – Read the report
 
-## Exercise 2
+**How many jobs ran, and why?**
 
-### 3. The bug was a spelling mistake in the error message: "cutomer" instead of "customer".
+Two jobs ran because the GitHub Actions workflow uses a matrix with two Node.js versions: 20.x and 22.x. GitHub Actions runs the same job separately for each version.
 
-Testing exact error messages is important because it verifies not only that the code detects invalid input, but also that it communicates the correct and consistent information to the caller. Even a small spelling mistake can cause a test to fail.
+**Why can a test pass on your laptop but fail in CI?**
 
-### Exercise 3 — Testing schemas
+A test can pass locally but fail in CI because the environments may be different. They might use different Node.js versions, operating systems, dependencies or environment variables. CI also starts with a clean environment, so missing files or incorrect configurations can cause failures.
 
-### 4. Why do we use toEqual instead of toBe when testing objects?
+### Exercise 3 – Red on purpose
 
-We use toEqual to compare objects because it checks whether their properties and values are the same. toBe checks whether two values are the exact same reference in memory. Since the parsed pizza object is a new object, toEqual is the correct matcher.
+**Why is a red cross on the pull request better than one after merging?**
 
-### Exercise 4
+A red cross on a pull request helps detect problems before the code is merged into the main working branch. It prevents broken code from entering the shared branch and gives the developer an opportunity to fix the problem first.
 
-Zod validates the input at runtime and rejects invalid book titles. TypeScript provides static type checking during development. Using z.infer allows us to derive the TypeScript Book type directly from the Zod schema, keeping the validation rules and type definition consistent.
+**Which event starts the new run on week12/ci?**
 
-### Exercise 5 — Assignment question
+The push event starts a new workflow run on week12/ci after the pull request is merged.
 
-### 5. Why could a test for a random number sometimes pass even if the implementation is incorrect?
+**Did the typecheck catch the possibly-null bug from Week 11 Exercise 9?**
 
-A test that checks a random number may sometimes pass by chance, even if the implementation is incorrect. For example, an incorrect random-number generator might occasionally produce a value within the expected range. To make the test more reliable, we can test multiple properties, such as whether the result is a number, an integer, and within the required range. We can also mock the random function to control its output.
+The typecheck step checks TypeScript errors before running the tests. It catches type errors, including possible null-related errors when strict null checks are enabled.
 
-### Exercise 7 – Member Validation
+**What is the difference between npm ci and npm install?**
+- npm install installs dependencies and can update package-lock.json.
+- npm ci installs dependencies exactly according to package-lock.json and does not modify it.
+**Why does CI use npm ci?**
+It provides consistent and reproducible dependency installation in the CI environment.
 
-**1. Which function decides which error is thrown first?**
+**What does branch protection do beyond CI?**
 
-`borrowWithLimit()` checks the member's borrowing limit first. If the member has reached the limit, it throws `"Borrowing limit reached"`. Otherwise, it calls `borrowBook()`, which checks whether the book is available.
-
-**2. Is this the desired behaviour?**
-
-Yes. The system should first check whether the member is allowed to borrow a book. If the member is eligible, it can then check book availability.
-
-### Exercise 8 – Returning Books
-
-**1. What is the difference between TypeScript, Zod and tests?**
-
-- TypeScript checks types during development and helps catch coding mistakes.
-- Zod validates data at runtime and ensures that incoming data has the correct structure.
-- Tests check whether the functions behave as expected.
-
-**2. Why did the unit tests miss the bug?**
-
-The unit tests for `findLoan()` expected the incorrect property name `id`. The implementation and test agreed with each other, so the tests passed. The integration test checked the complete return process and exposed the mismatch when `markReturned()` expected `loanId`.
-
-### Exercise 9 – Borrowing Multiple Books
-
-**1. How do you know the refactoring did not break existing functionality?**
-
-I ran the complete test suite after refactoring. All 60 tests passed, including the existing unit and integration tests.
-
-**2. Why are tests important when refactoring?**
-
-Tests provide a safety net. They help detect unexpected changes and confirm that existing functionality still works after modifying the code.
-
-### Bonus exercise
-
-**1. Does 100% test coverage mean your code has no bugs?**
-
-No. It means all statements, branches, functions and lines were executed by tests. It does not guarantee that every possible input or situation has been tested.
-
-**2. Would coverage have warned you about the Exercise 8 bug?**
-
-No. Coverage measures which code was executed, not whether the code behaves correctly. The integration test found the bug because it checked the expected loan property.
+Branch protection prevents developers from directly pushing changes to protected branches and can require pull requests and successful status checks before merging. It helps maintain code quality and protects the main branch.
