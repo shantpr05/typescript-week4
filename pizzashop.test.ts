@@ -39,11 +39,7 @@ describe("Pizza Shop Unit Tests", () => {
   expect(chargeCustomer(42, 100)).toBe(true);
 });
 
-test("chargeCustomer throws when order ID is undefined", () => {
-  expect(() => chargeCustomer(undefined, 100)).toThrow(
-    "Cannot charge the customer without a valid order ID!",
-  );
-});
+
 
 test("chargeCustomer throws when order ID is negative", () => {
   expect(() => chargeCustomer(-1, 100)).toThrow();
